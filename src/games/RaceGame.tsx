@@ -32,8 +32,14 @@ export default function RaceGame({ onBack }: Props) {
     const frame = (time: number) => {
       const g = game.current;
       const dt = Math.min(.04, (time - (g.last || time)) / 1000 || .016); g.last = time;
-      const W = canvas.width = Math.max(320, canvas.clientWidth * devicePixelRatio);
-      const H = canvas.height = Math.max(300, canvas.clientHeight * devicePixelRatio);
+      // Keep the drawing buffer small on phones and resize only when needed.
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const W = Math.round(Math.max(320, canvas.clientWidth) * dpr);
+      const H = Math.round(Math.max(300, canvas.clientHeight) * dpr);
+      if (canvas.width !== W || canvas.height !== H) {
+        canvas.width = W;
+        canvas.height = H;
+      }
       ctx.setTransform(W / 420, 0, 0, H / 560, 0, 0);
       const w=420,h=560;
       if (!g.finished) {
